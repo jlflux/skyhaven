@@ -130,6 +130,51 @@ button{font:inherit;color:inherit}
 #menu p{margin:0 0 14px;color:var(--soft);font-size:15px}
 #menu .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #menu .danger{background:var(--bad);color:#2a0d05;border-color:transparent;font-weight:700}
+#modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,8,20,.5);z-index:10;padding:16px;overflow:auto}
+#modal[hidden]{display:none}
+#modal.event{place-items:end center;background:rgba(6,8,20,.18);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#modal.event .sheet{width:min(620px,100%);margin:0 auto}
+.sheet{padding:20px;width:min(780px,100%);margin:auto}
+.sheet h2{margin:0 0 4px;font:700 26px/1.15 'Cinzel',Georgia,serif;color:#fff}
+.sheet>p{margin:0 0 16px;color:var(--soft);font-size:15px;max-width:62ch}
+.draft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bp{display:grid;justify-items:center;align-content:start;gap:6px;padding:14px 12px 16px;border-radius:14px;border:2px solid var(--edge);background:rgba(255,255,255,.06);cursor:pointer;text-align:center;transition:transform .15s,background .15s}
+.bp:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+.bp:focus-visible,.choice:focus-visible,#draft-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bp.r-rare{border-color:rgba(199,166,255,.85)}
+.bp.r-legendary{border-color:#ffd166;background:rgba(255,209,102,.08)}
+.bp .tag{font-size:13px;font-weight:700;color:var(--soft)}
+.bp img,.bp .ico{width:96px;height:96px}
+.bp b{font:700 18px/1.2 'Cinzel',Georgia,serif}
+.bp .d{font-size:14px;color:var(--soft)}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.choices{display:grid;gap:8px}
+.choice{display:grid;text-align:left;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.08);cursor:pointer;min-height:52px}
+.choice:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.choice b{font-size:16px}
+.choice span{font-size:14px;color:var(--soft)}
+#floaters{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.floater{position:absolute;left:0;top:0;padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;background:rgba(14,18,36,.82);border:1px solid #ffd166;color:#ffe08a}
+.floater.grow{border-color:var(--good);color:var(--good)}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fx[hidden]{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:600}
+.chip:has(button){padding-right:3px}
+.chip.bad{color:var(--bad)}
+.chip button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.14);cursor:pointer;line-height:1;font-size:15px}
+#draft-pill{grid-column:1/-1;margin-top:10px;min-height:40px;border-radius:10px;border:1px solid #ffd166;background:rgba(255,209,102,.16);font-weight:700;cursor:pointer;color:#ffe08a}
+#draft-pill[hidden]{display:none}
+.card.special{border-color:rgba(255,209,102,.6)}
+.card.special::after{content:'';position:absolute;top:7px;right:7px;width:9px;height:9px;transform:rotate(45deg);background:#ffd166;border-radius:2px}
+@media (max-width:600px){
+  .draft{grid-template-columns:1fr}
+  .bp{grid-template-columns:72px minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:12px;row-gap:2px}
+  .bp img,.bp .ico{width:72px;height:72px;grid-row:1/4;grid-column:1}
+  .bp .tag,.bp b,.bp .d{grid-column:2}
+  .sheet{padding:16px}
+  .sheet h2{font-size:22px}
+}
 #fail{position:fixed;inset:auto 16px 50% 16px;max-width:420px;margin:auto;padding:16px 18px}
 @media (max-width:900px){
   #quests{display:none;left:12px;right:12px;width:auto;z-index:7}
@@ -165,6 +210,7 @@ button{font:inherit;color:inherit}
     <button class="btn" id="menu-btn" type="button" aria-label="Game menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
     <div class="charter"><span id="rank">Hamlet</span><span id="rank-next">20 more settlers to Village</span></div>
     <div class="rankbar"><i id="rank-fill"></i></div>
+    <button id="draft-pill" type="button" hidden>Choose today’s blueprint</button>
   </section>
   <section class="ledger plate" aria-label="City ledger">
     <div class="stat" id="s-coins" title="Coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#ffd166"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c98a1a" stroke-width="1.6"/></svg><b id="v-coins">250</b><small id="v-net">+0 a day</small></div>
@@ -194,6 +240,7 @@ button{font:inherit;color:inherit}
 
 <aside id="quests" class="plate" aria-label="Quest board">
   <h2>Quest board</h2>
+  <div id="effects" class="fx" hidden></div>
   <ul id="quest-list"></ul>
 </aside>
 
@@ -206,13 +253,16 @@ button{font:inherit;color:inherit}
   </div>
 </section>
 
+<div id="floaters" aria-hidden="true"></div>
 <div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden><div class="sheet plate" role="dialog" aria-modal="true" id="modal-body"></div></div>
 <div id="away" class="plate" hidden><strong>Paused while you were away</strong><span>Tap anywhere to keep building.</span></div>
 <div id="tip" class="plate" hidden><strong id="tip-name"></strong><span id="tip-desc"></span></div>
 <div id="menu" hidden>
   <div class="plate" role="dialog" aria-modal="true" aria-labelledby="menu-title">
     <h2 id="menu-title">Game menu</h2>
     <p>Your island saves automatically in this browser. Keys: R road, C clear, X expand, 1–9 buildings, Q/E turn, Space pause, Esc inspect.</p>
+    <p>Every morning you choose a blueprint: a new building, a policy or a boon. Homes grow into houses and townhouses on their own when the town is full and pleasant. Buildings placed next to the right neighbors form combos. Drag with any build tool to place a whole row.</p>
     <p>A day lasts about 5 minutes. Time only moves while you're playing: it pauses when you leave or go idle. Use the skip button to jump ahead 12 or 24 hours.</p>
     <p>Starting over raises a brand-new island and erases this one.</p>
     <div class="acts"><button class="btn" id="menu-close" type="button">Back to the island</button><button class="btn danger" id="new-game" type="button">Start a new island</button></div>

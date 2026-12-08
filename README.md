@@ -20,6 +20,11 @@ Your island saves automatically on the device (browser storage), so a save on yo
 - **Happiness:** gardens, wells, taverns and the temple raise appeal for nearby homes; workshops lower it.
 - **Expand:** buy glowing slots around the edge to raise new land. New tiles can bring forest, boulders, ponds or rare crystal veins (the only place a Crystal Mine can go).
 - **Quests and petitions:** the quest board pays coins; families occasionally ask for a garden or market near their home.
+- **Morning blueprints:** every morning, pick one of three cards: a new building (Festival Grounds, Guild Hall, Clocktower, Lighthouse and more), a policy (up to 3 active, repeal any time from the quest board), or a one-off boon.
+- **Homes grow:** when the town is nearly full, cottages with 60+ appeal grow into houses (7 settlers), and houses with 75+ appeal and a market within 4 tiles grow into townhouses (12).
+- **Neighbor combos:** Bread chain (bakery beside farms/windmills), Grain belt (farms side by side), Neighborhood (a well or garden with 3+ homes around it), Market square (market beside a tavern, festival or restaurant), Timberworks (workshop + lumber mill), Crystal works (mine + workshop) and Sky view (taverns, restaurants, festivals and manors on the edge). Hovering a build spot previews any combo it would create.
+- **Visitors and sky events:** most days something happens: a traveling merchant, a famous chef, refugees from a broken isle, a storm, shooting stars that leave crystal veins, a sky whale, sky pirates or a harvest festival. Each one asks you to choose.
+- **Drag to build:** with any build tool, drag across tiles to place a whole row.
 - **Ranks:** Hamlet → Village (20) → Town (60) → City (150) → Sky Capital (300), each unlocking new buildings.
 
 ### Time

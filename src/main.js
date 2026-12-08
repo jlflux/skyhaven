@@ -200,12 +200,130 @@ const shipGeo = mergeGeometries([
   part(Bx(0.02, 0.28, 0.02), DARK, -0.18, 0.18, 0), part(Bx(0.02, 0.28, 0.02), DARK, 0.18, 0.18, 0),
   part(Bx(0.1, 0.1, 0.02), '#d94f4f', -0.56, 0.42, 0)
 ]);
+const pirateGeo = mergeGeometries([
+  part(new THREE.SphereGeometry(0.3, 10, 6), '#3b2b3f', 0, 0.42, 0, 0, 1.7, 0.8, 0.8),
+  part(Bx(0.5, 0.12, 0.22), '#3b2b2b', 0, 0, 0), part(Bx(0.16, 0.1, 0.16), '#2b2020', -0.3, 0.02, 0),
+  part(Bx(0.02, 0.28, 0.02), DARK, -0.18, 0.18, 0), part(Bx(0.02, 0.28, 0.02), DARK, 0.18, 0.18, 0),
+  part(Bx(0.14, 0.1, 0.02), '#1b1b1b', -0.56, 0.42, 0)
+]);
 TYPES.temple = [assemble([
   part(Bx(0.92, 0.08, 0.92), '#e8e4dc', 0, 0.04, 0), part(Bx(0.78, 0.08, 0.78), '#efe9dd', 0, 0.12, 0),
   ...[[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28], [-0.28, 0], [0.28, 0]].map(([x, z]) => part(Cy(0.04, 0.045, 0.44), '#f5f2ea', x, 0.38, z)),
   part(Bx(0.72, 0.08, 0.72), '#efe9dd', 0, 0.63, 0),
   part(new THREE.SphereGeometry(0.27, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), '#e0b44c', 0, 0.67, 0)
 ], [part(Bx(0.22, 0.26, 0.22), '#000', 0, 0.3, 0)])];
+
+// upgraded homes
+function house(roof) {
+  const b = [
+    part(Bx(0.7, 0.05, 0.58), WOOD, 0, 0.025, 0),
+    part(Bx(0.64, 0.36, 0.52), CREAM, 0, 0.2, 0),
+    part(Bx(0.68, 0.3, 0.56), '#c8a27a', 0, 0.53, 0),
+    part(roofG(0.8, 0.34, 0.66), roof, 0, 0.68, 0),
+    part(Bx(0.1, 0.3, 0.1), '#8a7f74', -0.2, 0.92, -0.12),
+    part(Bx(0.15, 0.25, 0.03), DARK, 0, 0.14, 0.265),
+    part(Bx(0.5, 0.03, 0.12), WOOD, 0, 0.38, 0.33),
+    part(Ic(0.07), '#5aa83e', 0.36, 0.06, 0.36), part(Ic(0.06), '#ff7aa2', -0.37, 0.05, 0.35)
+  ];
+  const g = [[-0.2, 0.24, 0.265], [0.2, 0.24, 0.265], [-0.18, 0.55, 0.285], [0.18, 0.55, 0.285]].map(([x, y, z]) => part(Bx(0.11, 0.11, 0.03), '#000', x, y, z))
+    .concat([part(Bx(0.03, 0.11, 0.11), '#000', 0.325, 0.24, 0), part(Bx(0.03, 0.11, 0.11), '#000', -0.345, 0.55, 0)]);
+  return assemble(b, g);
+}
+TYPES.house = [house('#c0563f'), house('#5d7fb8'), house('#7a9a4a'), house('#8b5ea8')];
+function townhouse(roof, cols) {
+  const b = [part(Bx(0.9, 0.05, 0.6), STONE, 0, 0.025, 0)], g = [];
+  for (const [x, col, h] of [[-0.22, cols[0], 0.95], [0.22, cols[1], 0.82]]) {
+    b.push(part(Bx(0.42, h, 0.5), col, x, h / 2 + 0.05, 0), part(roofG(0.48, 0.3, 0.56), roof, x, h + 0.05, 0), part(Bx(0.12, 0.24, 0.03), DARK, x, 0.17, 0.255));
+    for (let y = 0.42; y < h - 0.05; y += 0.24) g.push(part(Bx(0.1, 0.11, 0.03), '#000', x - 0.1, y, 0.255), part(Bx(0.1, 0.11, 0.03), '#000', x + 0.1, y, 0.255));
+  }
+  b.push(part(Bx(0.08, 0.3, 0.08), '#8a7f74', -0.3, 1.15, -0.12));
+  return assemble(b, g);
+}
+TYPES.townhouse = [townhouse('#c0563f', ['#efe3c8', '#e7c9a3']), townhouse('#5d7fb8', ['#e9e2d0', '#c9d6e8']), townhouse('#7a9a4a', ['#efe3c8', '#d9e4c4']), townhouse('#8b5ea8', ['#f0e0e8', '#efe3c8'])];
+const LEVELS = ['Cottage', 'House', 'Townhouse'];
+const geoFor = (type, variant = 0, level = 1) => { const set = type === 'cottage' ? [TYPES.cottage, TYPES.house, TYPES.townhouse][level - 1] : TYPES[type]; return set[variant % set.length]; };
+const half = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+TYPES.bakery = [assemble([
+  part(Bx(0.66, 0.05, 0.56), STONE, 0, 0.025, 0),
+  part(Bx(0.62, 0.42, 0.5), '#c98a5a', 0, 0.23, 0),
+  part(roofG(0.76, 0.3, 0.62), '#6b3a2a', 0, 0.44, 0),
+  part(Bx(0.14, 0.34, 0.14), '#8a7f74', 0.2, 0.7, -0.12),
+  part(Bx(0.56, 0.04, 0.16), '#f3e9d2', 0, 0.36, 0.32, 0, 1, 1, 1, 0.35),
+  part(Bx(0.14, 0.24, 0.03), DARK, -0.16, 0.14, 0.255),
+  part(new THREE.SphereGeometry(0.06, 8, 6), '#d9a441', 0.33, 0.42, 0.3, 0, 1.4, 0.8, 1)
+], [part(Bx(0.18, 0.13, 0.03), '#000', 0.12, 0.22, 0.255)])];
+TYPES.festival = [assemble([
+  part(Bx(0.92, 0.03, 0.92), '#9ed36f', 0, 0.015, 0),
+  part(Co(0.22, 0.42, 8), '#d94f4f', -0.22, 0.31, -0.2), part(Cy(0.2, 0.22, 0.12, 8), '#f5f2ea', -0.22, 0.06, -0.2),
+  part(Co(0.18, 0.36, 8), '#4f8fd9', 0.24, 0.27, -0.24), part(Cy(0.16, 0.18, 0.1, 8), '#f5f2ea', 0.24, 0.05, -0.24),
+  part(Bx(0.4, 0.08, 0.26), '#8b5e3c', 0.05, 0.05, 0.22),
+  part(Bx(0.025, 0.6, 0.025), DARK, -0.4, 0.3, 0.38), part(Bx(0.025, 0.6, 0.025), DARK, 0.4, 0.3, 0.38),
+  part(Bx(0.8, 0.012, 0.012), '#f5f2ea', 0, 0.56, 0.38),
+  ...[-0.3, -0.15, 0, 0.15, 0.3].map((x, i) => part(Co(0.045, 0.09, 3), ['#ffd166', '#d94f4f', '#7fbf4a', '#4f8fd9', '#b388ff'][i], x, 0.5, 0.38, 0, 1, 1, 1, Math.PI))
+], [part(Bx(0.05, 0.05, 0.05), '#000', -0.4, 0.63, 0.38), part(Bx(0.05, 0.05, 0.05), '#000', 0.4, 0.63, 0.38)])];
+TYPES.bathhouse = [assemble([
+  part(Bx(0.9, 0.08, 0.9), '#d8d2c4', 0, 0.04, 0),
+  part(Bx(0.6, 0.38, 0.46), '#e8e2d4', 0, 0.27, -0.16),
+  part(half, '#4fb3a9', 0, 0.46, -0.16, 0, 0.24, 0.24, 0.24),
+  part(Bx(0.56, 0.04, 0.32), '#4aa3df', 0, 0.09, 0.26),
+  part(Bx(0.62, 0.1, 0.04), '#d8d2c4', 0, 0.1, 0.43), part(Bx(0.04, 0.1, 0.34), '#d8d2c4', -0.3, 0.1, 0.26), part(Bx(0.04, 0.1, 0.34), '#d8d2c4', 0.3, 0.1, 0.26),
+  part(Cy(0.03, 0.03, 0.38), '#f5f2ea', -0.18, 0.27, 0.09), part(Cy(0.03, 0.03, 0.38), '#f5f2ea', 0.18, 0.27, 0.09)
+], [part(Bx(0.14, 0.18, 0.03), '#000', 0, 0.24, 0.075)])];
+TYPES.library = [assemble([
+  part(Bx(0.84, 0.1, 0.7), STONE, 0, 0.05, 0),
+  part(Bx(0.76, 0.6, 0.6), '#e9e2d0', 0, 0.4, 0),
+  part(roofG(0.88, 0.3, 0.7), '#4a5a8a', 0, 0.7, 0),
+  part(Cy(0.12, 0.14, 0.16, 8), '#e9e2d0', 0, 0.95, 0), part(half, '#4a5a8a', 0, 1.03, 0, 0, 0.13, 0.13, 0.13),
+  part(Bx(0.2, 0.3, 0.03), DARK, 0, 0.25, 0.305),
+  part(Bx(0.34, 0.05, 0.12), STONE, 0, 0.12, 0.38)
+], [-0.26, -0.13, 0.13, 0.26].map(x => part(Bx(0.08, 0.16, 0.03), '#000', x, 0.5, 0.305)).concat([part(Bx(0.08, 0.14, 0.03), '#000', -0.26, 0.25, 0.305), part(Bx(0.08, 0.14, 0.03), '#000', 0.26, 0.25, 0.305)]))];
+TYPES.guild = [assemble([
+  part(Bx(0.92, 0.08, 0.8), STONE, 0, 0.04, 0),
+  part(Bx(0.8, 0.5, 0.62), '#b9b2a6', 0, 0.33, 0),
+  part(roofG(0.92, 0.36, 0.74), '#7b3b2e', 0, 0.58, 0),
+  part(Bx(0.26, 0.9, 0.26), '#a39c92', -0.28, 0.53, -0.2),
+  part(Co(0.24, 0.36, 4), '#7b3b2e', -0.28, 1.16, -0.2, Math.PI / 4),
+  part(Bx(0.24, 0.3, 0.03), DARK, 0.08, 0.23, 0.315),
+  part(Bx(0.14, 0.36, 0.02), '#d94f4f', 0.3, 0.42, 0.32), part(Bx(0.14, 0.04, 0.025), '#ffd166', 0.3, 0.3, 0.325)
+], [part(Bx(0.1, 0.12, 0.03), '#000', -0.16, 0.4, 0.315), part(Bx(0.03, 0.12, 0.08), '#000', -0.145, 0.8, -0.2)])];
+TYPES.clocktower = [assemble([
+  part(Bx(0.7, 0.1, 0.7), STONE, 0, 0.05, 0),
+  part(Bx(0.4, 1.5, 0.4), '#d8cfbe', 0, 0.85, 0),
+  part(Bx(0.46, 0.06, 0.46), '#a39c92', 0, 1.62, 0),
+  part(Co(0.34, 0.5, 4), '#3f5f8f', 0, 1.9, 0, Math.PI / 4),
+  ...[[0, 0.205, 0], [0, -0.205, Math.PI], [0.205, 0, Math.PI / 2], [-0.205, 0, -Math.PI / 2]].flatMap(([x, z, r]) => [part(Cy(0.13, 0.13, 0.02, 16), '#f5f2ea', x, 1.32, z, r, 1, 1, 1, Math.PI / 2), part(Bx(0.02, 0.1, 0.012), '#2b2b2b', x * 1.08, 1.35, z * 1.08, r)]),
+  part(Bx(0.16, 0.28, 0.03), DARK, 0, 0.24, 0.205)
+], [part(Bx(0.08, 0.12, 0.03), '#000', 0, 0.75, 0.205)])];
+TYPES.skygarden = [assemble([
+  part(Bx(0.9, 0.04, 0.9), '#9ed36f', 0, 0.02, 0),
+  ...[[-0.25, -0.25, '#ff7aa2'], [0.25, -0.25, '#b388ff'], [-0.25, 0.25, '#ffd166'], [0.25, 0.25, '#ff9f43'], [0, 0, '#6ec6ff']].flatMap(([x, z, c]) => [part(Cy(0.15, 0.17, 0.08, 8), '#8b5e3c', x, 0.06, z), part(Ic(0.12), c, x, 0.15, z, 0, 1, 0.7, 1)]),
+  part(Bx(0.04, 0.5, 0.04), '#f5f2ea', -0.38, 0.25, 0), part(Bx(0.04, 0.5, 0.04), '#f5f2ea', 0.38, 0.25, 0),
+  part(new THREE.TorusGeometry(0.38, 0.025, 4, 12, Math.PI), '#7fbf4a', 0, 0.5, 0),
+  part(new THREE.DodecahedronGeometry(0.12, 0), '#8b5e3c', 0, 0.98, 0, 0, 1, 0.6, 1), part(Ic(0.12), '#5fae46', 0, 1.09, 0)
+])];
+TYPES.lighthouse = [assemble([
+  part(Cy(0.36, 0.4, 0.14, 10), STONE, 0, 0.07, 0),
+  part(Cy(0.18, 0.26, 0.4, 10), '#f5f2ea', 0, 0.34, 0), part(Cy(0.16, 0.18, 0.36, 10), '#d94f4f', 0, 0.72, 0), part(Cy(0.14, 0.16, 0.3, 10), '#f5f2ea', 0, 1.05, 0),
+  part(Cy(0.2, 0.2, 0.04, 10), '#3b3b3b', 0, 1.22, 0),
+  part(Co(0.18, 0.24, 10), '#d94f4f', 0, 1.51, 0),
+  part(Bx(0.1, 0.18, 0.03), DARK, 0, 0.23, 0.235)
+], [part(Cy(0.12, 0.12, 0.16, 10), '#000', 0, 1.31, 0)])];
+TYPES.restaurant = [assemble([
+  part(Bx(0.9, 0.03, 0.9), '#cbbfa8', 0, 0.015, 0),
+  part(Bx(0.6, 0.42, 0.42), '#f2ece0', 0, 0.23, -0.18),
+  part(roofG(0.72, 0.26, 0.52), '#2f6b4f', 0, 0.44, -0.18),
+  part(Bx(0.6, 0.03, 0.2), '#d94f4f', 0, 0.36, 0.1, 0, 1, 1, 1, 0.3),
+  part(Bx(0.14, 0.26, 0.03), DARK, 0.18, 0.15, 0.035),
+  ...[[-0.24, 0.3], [0.2, 0.34]].flatMap(([x, z]) => [part(Cy(0.08, 0.08, 0.02, 10), '#f5f2ea', x, 0.14, z), part(Cy(0.012, 0.012, 0.14, 4), DARK, x, 0.07, z), part(Co(0.16, 0.08, 8), '#ffd166', x, 0.36, z), part(Cy(0.008, 0.008, 0.22, 4), DARK, x, 0.24, z)])
+], [part(Bx(0.2, 0.14, 0.03), '#000', -0.14, 0.24, 0.035)])];
+const whaleGeo = mergeGeometries([
+  part(new THREE.SphereGeometry(1, 12, 8), '#6f8fb8', 0, 0, 0, 0, 2.4, 0.9, 1),
+  part(new THREE.SphereGeometry(1, 12, 8), '#dfe8f2', 0.2, -0.35, 0, 0, 2.1, 0.55, 0.85),
+  part(Co(0.6, 1.2, 6), '#6f8fb8', -2.6, 0.1, 0, 0, 1, 1, 0.4, 0, Math.PI / 2),
+  part(Bx(0.5, 0.08, 1.6), '#5f7fa8', -3.1, 0.15, 0),
+  part(Bx(0.8, 0.06, 0.4), '#5f7fa8', 0.4, -0.4, 0.95, 0.4), part(Bx(0.8, 0.06, 0.4), '#5f7fa8', 0.4, -0.4, -0.95, -0.4),
+  part(new THREE.SphereGeometry(0.09, 6, 4), '#1b1622', 1.75, 0.2, 0.6), part(new THREE.SphereGeometry(0.09, 6, 4), '#1b1622', 1.75, 0.2, -0.6)
+]);
 
 // terrain decorations
 function treeCluster(seed) {
@@ -240,8 +358,23 @@ const DEFS = {
   dock: { name: 'Sky Dock', cost: 400, rank: 3, jobs: 4, bonus: 15, upkeep: 5, edge: true, desc: 'Must sit on the island edge. Airships bring 50% more settlers.' },
   temple: { name: 'Temple', cost: 500, rank: 3, jobs: 2, appeal: 20, radius: 5, upkeep: 4, desc: '+20 appeal for homes within 5 tiles.' }
 };
+Object.assign(DEFS, {
+  bakery: { name: 'Bakery', cost: 90, rank: 1, jobs: 3, bonus: 3, upkeep: 1, desc: '3 jobs, +12 coins a day. Earns much more beside farms and windmills.' },
+  festival: { name: 'Festival Grounds', cost: 150, rank: 0, special: true, rar: 'rare', jobs: 2, bonus: 6, appeal: 10, radius: 3, upkeep: 1, desc: '+10 appeal for homes within 3 tiles. 2 jobs, +24 coins a day.' },
+  bathhouse: { name: 'Bathhouse', cost: 160, rank: 0, special: true, rar: 'common', jobs: 3, bonus: 3, appeal: 10, radius: 2, upkeep: 1, desc: '+10 appeal for homes within 2 tiles. 3 jobs.' },
+  library: { name: 'Library', cost: 180, rank: 0, special: true, rar: 'rare', jobs: 2, appeal: 8, radius: 3, upkeep: 1, desc: '+8 appeal within 3 tiles. Every quest pays 25% more.' },
+  guild: { name: 'Guild Hall', cost: 260, rank: 0, special: true, rar: 'rare', jobs: 8, bonus: 15, upkeep: 2, desc: '8 jobs, +60 coins a day.' },
+  clocktower: { name: 'Clocktower', cost: 220, rank: 0, special: true, rar: 'legendary', jobs: 1, upkeep: 1, desc: 'Every workplace on the island earns 10% more.' },
+  skygarden: { name: 'Sky Garden', cost: 120, rank: 0, special: true, rar: 'common', appeal: 14, radius: 2, upkeep: 0, free: true, desc: '+14 appeal for homes within 2 tiles.' },
+  lighthouse: { name: 'Lighthouse', cost: 200, rank: 0, special: true, rar: 'legendary', jobs: 2, upkeep: 1, edge: true, desc: 'Must sit on the edge. A visitor comes every day, and merchants give 25% off.' },
+  restaurant: { name: 'Restaurant', cost: 100, rank: 0, special: true, rar: 'rare', jobs: 4, bonus: 10, appeal: 8, radius: 2, upkeep: 1, desc: '4 jobs, +40 coins a day, +8 appeal within 2 tiles.' }
+});
 for (const d of Object.values(DEFS)) { if (d.bonus) d.bonus *= 4; if (d.upkeep) d.upkeep *= 4; }
-const ORDER = Object.keys(DEFS);
+const ORDER = ['cottage', 'farm', 'garden', 'well', 'lumber', 'market', 'bakery', 'windmill', 'tavern', 'workshop', 'manor', 'mine', 'dock', 'temple'];
+const SPECIALS = Object.keys(DEFS).filter(k => DEFS[k].special);
+const hasPol = p => !!(S && S.policies && S.policies.includes(p));
+const costOf = type => Math.round(DEFS[type].cost * (hasPol('builders') ? 0.85 : 1));
+const homeCap = b => b.type === 'manor' ? (b.appeal >= 65 ? 10 : 3) : [4, 7, 12][(b.level || 1) - 1];
 const HOUSES = new Set(['cottage', 'manor']);
 const FAMILIES = ['Hollis', 'Ashdown', 'Merrow', 'Thistle', 'Brightwater', 'Fenwick', 'Oakhart', 'Larkin', 'Pell', 'Corrin', 'Wren', 'Marlow'];
 const TERR = { g: 'grass', f: 'forest', r: 'rock', w: 'water', c: 'crystal' };
@@ -327,14 +460,14 @@ function roadDirFor(t, preferEdge) {
   for (const [a, b] of DIRS) { const n = T(t.i + a, t.j + b); if (n && n.road) return [a, b]; }
   return [1, 0];
 }
-function placeBuilding(t, type, variant = 0, animate = true) {
-  const geo = TYPES[type][variant % TYPES[type].length];
+function placeBuilding(t, type, variant = 0, animate = true, level = 1) {
+  const geo = geoFor(type, variant, level);
   const mesh = new THREE.Mesh(geo, MATS);
   const [a, b] = roadDirFor(t, DEFS[type]?.edge);
   mesh.position.set(t.x, GROUND, t.z); mesh.rotation.y = Math.atan2(a, b);
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.k = t.k;
   scene.add(mesh); pickables.add(mesh);
-  const bld = { type, variant, mesh, extra: null };
+  const bld = { type, variant, mesh, extra: null, level };
   if (type === 'windmill') { const bl = new THREE.Mesh(bladesGeo, vcMat); bl.position.set(0, 0.85, 0.27); bl.castShadow = true; mesh.add(bl); bld.extra = bl; }
   if (type === 'mine') { const c = new THREE.Mesh(mineCrystalGeo, crystalMat); mesh.add(c); }
   if (type === 'dock') { const s = new THREE.Mesh(shipGeo, vcMat); s.position.set(0, 0.95, 1.05); s.castShadow = true; mesh.add(s); bld.extra = s; }
@@ -367,22 +500,26 @@ function genIsland() {
   recomputeDepths();
   placeBuilding(hall, 'hall', 0, false);
   S = { v: 1, coins: 300, pop: 0, day: 1, f: 0.05, speed: 1, expansions: 0, active: [0, 1, 2], nextQ: 3, ready: [], pet: null, nextPet: 2, name: 'Skyhaven', stats: { built: 0 } };
+  normalizeS(); S.fresh = true;
+}
+function normalizeS() {
+  S.policies ??= []; S.specials ??= []; S.mods ??= []; S.freeExpand ??= 0; S.draft ??= null; S.evDay ??= 0; S.evHour ??= 0; S.whale ??= 0; S.lastEv ??= '';
 }
 
 function serialize() {
   let land = '';
   for (const t of tiles) land += t.land ? ({ grass: 'g', forest: 'f', rock: 'r', water: 'w', crystal: 'c' })[t.terr] : '.';
-  return { ...S, land, roads: tiles.filter(t => t.road).map(t => t.k), blds: tiles.filter(t => t.b).map(t => [t.k, t.b.type, t.b.variant]) };
+  return { ...S, land, roads: tiles.filter(t => t.road).map(t => t.k), blds: tiles.filter(t => t.b).map(t => [t.k, t.b.type, t.b.variant, t.b.level || 1]) };
 }
 function deserialize(d) {
   for (const t of tiles) { removeBuilding(t); t.road = false; t.anim = 0; const c = d.land[t.k]; t.land = c !== '.'; t.terr = TERR[c] || 'grass'; }
   for (const k of d.roads) tiles[k].road = true;
   for (const t of tiles) setDeco(t);
   recomputeDepths();
-  const { land, roads, blds, ...rest } = d; S = rest;
+  const { land, roads, blds, ...rest } = d; S = rest; normalizeS();
   const pop = S.pop;
   recomputeSim();
-  for (const [k, type, v] of blds) placeBuilding(tiles[k], type, v, false);
+  for (const [k, type, v, lv] of blds) placeBuilding(tiles[k], type, v, false, lv || 1);
   S.pop = pop; recomputeSim();
 }
 function save() { try { localStorage.setItem('skyhaven-v1', JSON.stringify(serialize())); } catch (e) { /* storage unavailable */ } }
@@ -400,12 +537,29 @@ function recomputeSim() {
   const q = [hall];
   for (let h = 0; h < q.length; h++) { const t = q[h]; for (const [a, b] of DIRS) { const n = T(t.i + a, t.j + b); if (n && n.land && n.road && !n.conn) { n.conn = true; q.push(n); } } }
   const blds = tiles.filter(t => t.b && t.b.type !== 'hall');
-  for (const t of blds) t.b.ok = DIRS.some(([a, b]) => { const n = T(t.i + a, t.j + b); return n && n.conn; });
-  const ok = t => t.b.ok || DEFS[t.b.type].free;
+  for (const t of blds) { const b = t.b; b.ok = DIRS.some(([x, z]) => { const n = T(t.i + x, t.j + z); return n && n.conn; }); b.combos = []; b.mult = 1; b.bonusAp = 0; b.foodMult = 1; }
+  const live = t => t.b.ok || DEFS[t.b.type].free;
+  const near1 = (t, types) => { let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const x = T(t.i + a, t.j + b); if (x && x.b && types.includes(x.b.type) && live(x)) n++; } return n; };
   const houses = blds.filter(t => HOUSES.has(t.b.type) && t.b.ok);
-  const appealSrc = blds.filter(t => DEFS[t.b.type].appeal && ok(t));
+  const appealSrc = blds.filter(t => DEFS[t.b.type].appeal && live(t));
   const noisy = blds.filter(t => DEFS[t.b.type].noise && t.b.ok);
   const work = blds.filter(t => DEFS[t.b.type].jobs && t.b.ok);
+  // neighbour combos
+  for (const t of blds) {
+    if (!live(t)) continue;
+    const b = t.b, ty = b.type;
+    if (ty === 'bakery') { const n = Math.min(3, near1(t, ['farm', 'windmill'])); if (n) { b.mult *= 1 + 0.75 * n; b.combos.push(`Bread chain ×${+(1 + 0.75 * n).toFixed(2)}`); } }
+    if (ty === 'farm') { const n = Math.min(4, near1(t, ['farm'])); if (n) { b.foodMult = 1 + 0.15 * n; b.combos.push(`Grain belt +${15 * n}% food`); } }
+    if ((ty === 'workshop' && near1(t, ['lumber'])) || (ty === 'lumber' && near1(t, ['workshop']))) { b.mult *= 1.5; b.combos.push('Timberworks +50%'); }
+    if (ty === 'market' && near1(t, ['tavern', 'festival', 'restaurant'])) { b.mult *= 1.4; b.combos.push('Market square +40%'); }
+    if (ty === 'mine' && near1(t, ['workshop'])) { b.mult *= 1.25; b.combos.push('Crystal works +25%'); }
+    if (['tavern', 'restaurant', 'festival'].includes(ty) && isEdge(t)) { b.mult *= 1.5; b.combos.push('Sky view +50%'); }
+    if (ty === 'manor' && isEdge(t)) { b.bonusAp += 10; b.combos.push('Sky view +10 appeal'); }
+    if (['well', 'garden', 'skygarden'].includes(ty)) {
+      const homes = houses.filter(h => cheb(h, t) === 1);
+      if (homes.length >= 3) { b.combos.push(`Neighborhood: ${homes.length} homes +6 appeal`); for (const h of homes) { h.b.bonusAp += 6; if (!h.b.combos.includes('Neighborhood')) h.b.combos.push('Neighborhood'); } }
+    }
+  }
   const jobs = work.reduce((s, t) => s + DEFS[t.b.type].jobs, 0);
   const pop = S.pop;
   const employed = Math.min(pop, jobs), fill = jobs ? employed / jobs : 0;
@@ -413,42 +567,48 @@ function recomputeSim() {
   let food = 0;
   for (const t of work) if (t.b.type === 'farm') {
     const boosted = DIRS.some(([a, b]) => { const n = T(t.i + a, t.j + b); return n && n.b && n.b.type === 'windmill' && n.b.ok; });
-    food += DEFS.farm.food * fill * (boosted ? 1.5 : 1);
+    food += DEFS.farm.food * fill * (boosted ? 1.5 : 1) * t.b.foodMult;
   }
+  if (hasPol('harvest')) food *= 1.25;
   food = Math.round(food);
   const foodOK = pop === 0 || food >= pop;
   const jobsOK = pop < 5 || (pop - employed) / pop <= 0.3;
   // appeal per house
+  const globalAp = (hasPol('bread') ? 8 : 0) + (hasPol('holiday') ? 15 : 0) - (hasPol('gates') ? 5 : 0) - (hasPol('ethic') ? 5 : 0) + S.mods.reduce((s, m) => s + m.appeal, 0);
   let housing = 0, wsum = 0, hsum = 0;
   for (const h of houses) {
-    let ap = 40 + (foodOK ? 10 : -15) + (jobsOK ? 5 : -10);
+    let ap = 40 + (foodOK ? 10 : -15) + (jobsOK ? 5 : -10) + globalAp + h.b.bonusAp;
     for (const s of appealSrc) { const d = DEFS[s.b.type]; if (cheb(h, s) <= d.radius) ap += d.appeal; }
     for (const s of noisy) if (cheb(h, s) <= 1) ap -= DEFS[s.b.type].noise;
+    if (hasPol('green')) { let f = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const x = T(h.i + a, h.j + b); if (x && x.land && x.terr === 'forest' && !x.b && !x.road) f++; } ap += Math.min(3, f) * 3; }
     h.b.appeal = clamp(Math.round(ap), 0, 100);
-    const cap = h.b.type === 'manor' ? (h.b.appeal >= 65 ? 10 : 3) : 4;
+    const cap = homeCap(h.b);
     h.b.cap = cap; housing += cap; wsum += cap * h.b.appeal; hsum += cap;
   }
   const happy = hsum ? Math.round(wsum / hsum) : 55;
-  // residents per house, for markets and inspect
   for (const h of houses) h.b.res = housing ? Math.round(pop * h.b.cap / housing) : 0;
   // income
-  let income = employed * 12 + (pop - employed) * 4, upkeep = 0;
-  const lines = { taxes: income, work: 0 };
+  const clock = blds.some(t => t.b.type === 'clocktower' && t.b.ok);
+  const workMult = (hasPol('ethic') ? 1.25 : 1) * (clock ? 1.1 : 1);
+  let income = hasPol('holiday') ? 0 : employed * 12 + (pop - employed) * 4, upkeep = 0, wk = 0;
   for (const t of blds) upkeep += DEFS[t.b.type].upkeep || 0;
+  if (hasPol('frugal')) upkeep *= 0.7;
+  if (hasPol('bread')) upkeep += pop;
   for (const t of work) {
     const d = DEFS[t.b.type]; let g = (d.bonus || 0) * fill;
     if (t.b.type === 'lumber') g += 8 * DIRS.filter(([a, b]) => { const n = T(t.i + a, t.j + b); return n && n.land && n.terr === 'forest' && !n.b && !n.road; }).length * fill;
-    if (t.b.type === 'market') g += 2.4 * houses.reduce((s, h) => s + (cheb(h, t) <= 3 ? h.b.res : 0), 0) * fill;
-    t.b.earn = Math.round(g); lines.work += g;
+    if (t.b.type === 'market') { g += 2.4 * houses.reduce((s, h) => s + (cheb(h, t) <= 3 ? h.b.res : 0), 0) * fill; if (hasPol('nightmkt')) g *= 1.5; }
+    g *= t.b.mult * workMult;
+    t.b.earn = Math.round(g); wk += g;
   }
-  income += lines.work;
+  income += wk;
   const net = Math.round(income - upkeep);
-  const count = {}; for (const t of blds) count[t.b.type] = (count[t.b.type] || 0) + (t.b.ok || DEFS[t.b.type].free ? 1 : 0);
+  const count = {}; for (const t of blds) count[t.b.type] = (count[t.b.type] || 0) + (live(t) ? 1 : 0);
   const land = tiles.reduce((s, t) => s + (t.land ? 1 : 0), 0);
   const roads = tiles.reduce((s, t) => s + (t.road ? 1 : 0), 0);
   const rank = RANKS.reduce((r, x, i) => pop >= x.pop ? i : r, 0);
   const fullManors = houses.filter(h => h.b.type === 'manor' && h.b.cap === 10).length;
-  ST = { housing, jobs, employed, food, foodOK, jobsOK, happy, net, upkeep, income, count, land, roads, rank, fullManors, dock: (count.dock || 0) > 0, disconnected: blds.filter(t => !t.b.ok && !DEFS[t.b.type].free) };
+  ST = { housing, jobs, employed, food, foodOK, jobsOK, happy, net, upkeep, income, count, land, roads, rank, fullManors, dock: (count.dock || 0) > 0, library: (count.library || 0) > 0, lighthouse: blds.some(t => t.b.type === 'lighthouse' && t.b.ok), disconnected: blds.filter(t => !t.b.ok && !DEFS[t.b.type].free) };
   if (S.pop > housing) S.pop = housing;
   updateMarkers();
 }
@@ -482,11 +642,12 @@ function quest(q) {
 const qDone = q => { const Q = quest(q); return Q.val() >= Q.goal; };
 
 /* ================= placement rules ================= */
-const expandCost = () => Math.round(15 + S.expansions * 2.2 + Math.max(0, S.expansions - 40) * 1.5);
+const expandCost = () => S.freeExpand > 0 ? 0 : Math.round(15 + S.expansions * 2.2 + Math.max(0, S.expansions - 40) * 1.5);
 const clearCost = t => t.terr === 'forest' ? 10 : 0;
 function canPlace(type, t) {
   if (!t || !t.land) return 'Not on the island';
   const d = DEFS[type];
+  if (d.special && !S.specials.includes(type)) return 'Unlock it from a morning blueprint';
   if (d.rank > ST.rank) return `Unlocks at ${RANKS[d.rank].name} (${RANKS[d.rank].pop} settlers)`;
   if (t.b || t.road) return 'Tile is taken';
   if (d.on === 'crystal' && t.terr !== 'crystal') return 'Needs a crystal vein';
@@ -494,7 +655,7 @@ function canPlace(type, t) {
   if (t.terr === 'water') return 'Can’t build on water';
   if (t.terr === 'rock') return 'Clear the boulder first';
   if (d.edge && !isEdge(t)) return 'Must be on the island edge';
-  if (S.coins < d.cost + clearCost(t)) return `Needs ${d.cost + clearCost(t)} coins`;
+  if (S.coins < costOf(type) + clearCost(t)) return `Needs ${costOf(type) + clearCost(t)} coins`;
   return '';
 }
 function canRoad(t) {
@@ -523,15 +684,15 @@ function canExpand(t) {
 
 /* ================= actions ================= */
 function spend(n) { S.coins -= n; bump('coins'); }
-function doBuild(type, t) {
-  const err = canPlace(type, t); if (err) { toast(err, 'warn'); return false; }
-  spend(DEFS[type].cost + clearCost(t));
+function doBuild(type, t, dragging = false) {
+  const err = canPlace(type, t); if (err) { if (!dragging) toast(err, 'warn'); return false; }
+  spend(costOf(type) + clearCost(t));
   if (t.terr === 'forest') t.terr = 'grass';
   writeTile(t); flushTiles();
   placeBuilding(t, type, type === 'cottage' ? Math.floor(Math.random() * 4) : 0);
   S.stats.built++;
   afterChange();
-  if (!t.b.ok && !DEFS[type].free) toast(`${DEFS[type].name} needs a road beside it to open`, 'warn');
+  if (!dragging && !t.b.ok && !DEFS[type].free) toast(`${DEFS[type].name} needs a road beside it to open`, 'warn');
   return true;
 }
 function doRoad(t) {
@@ -553,7 +714,7 @@ function doBulldoze(t) {
 }
 function doExpand(t) {
   const err = canExpand(t); if (err) { toast(err, 'warn'); return false; }
-  spend(expandCost());
+  if (S.freeExpand > 0) S.freeExpand--; else spend(expandCost());
   const dist = Math.hypot(t.x, t.z), r = Math.random();
   const hasCrystal = tiles.some(x => x.land && x.terr === 'crystal');
   const crystalP = (ST.rank >= 2 && !hasCrystal) ? 0.3 : 0.015 + dist * 0.002;
@@ -563,7 +724,55 @@ function doExpand(t) {
   if (t.terr === 'crystal') toast('A crystal vein! Mines can be built here.', 'good');
   afterChange(); refreshExpandOverlay(); return true;
 }
-function afterChange() { recomputeSim(); updateHUD(); renderQuests(); refreshCards(); saveSoon(); }
+let comboKeys = new Set();
+function comboSet() { const out = new Set(); for (const t of tiles) if (t.b && t.b.combos && t.b.type !== 'cottage') for (const c of t.b.combos) out.add(`${t.k}|${c}`); return out; }
+function afterChange(popCombos = true) {
+  recomputeSim();
+  const now = comboSet();
+  if (popCombos) for (const key of now) if (!comboKeys.has(key)) { const i = key.indexOf('|'); floater(tiles[+key.slice(0, i)], key.slice(i + 1), 'combo'); }
+  comboKeys = now; predKey = '';
+  updateHUD(); renderQuests(); refreshCards(); saveSoon();
+}
+// homes grow on their own
+function upgradeHome(t, quiet) {
+  const b = t.b; b.level = (b.level || 1) + 1;
+  b.mesh.geometry = geoFor('cottage', b.variant, b.level);
+  if (!quiet && !reduce) { b.mesh.scale.set(1, 0.5, 1); anims.push({ m: b.mesh, t: 0.35 }); }
+  if (!quiet) floater(t, `Grew into a ${LEVELS[b.level - 1]}!`, 'grow');
+}
+function checkUpgrades(quiet) {
+  if (S.pop < ST.housing * 0.85) return;
+  const grown = [];
+  for (const t of tiles) {
+    const b = t.b; if (!b || b.type !== 'cottage' || !b.ok) continue;
+    const lv = b.level || 1;
+    if (lv === 1 && b.appeal >= 60 && Math.random() < 0.5) grown.push(t);
+    else if (lv === 2 && b.appeal >= 75 && Math.random() < 0.4 && tiles.some(m => m.b && m.b.type === 'market' && m.b.ok && cheb(m, t) <= 4)) grown.push(t);
+  }
+  const done = grown.slice(0, 3);
+  for (const t of done) upgradeHome(t, quiet);
+  if (done.length) { recomputeSim(); if (!quiet) toast(done.length === 1 ? `A home grew into a ${LEVELS[done[0].b.level - 1]}` : `${done.length} homes grew bigger`, 'good'); }
+  S.grown = (S.grown || 0) + done.length;
+}
+// floating labels over the island
+const floaters = [];
+function floater(t, text, kind = 'combo') {
+  if (!t) return;
+  const el = document.createElement('div'); el.className = `floater ${kind}`; el.textContent = text;
+  $('#floaters').appendChild(el);
+  const stack = floaters.filter(f => f.t < 1).length;
+  floaters.push({ el, p: new THREE.Vector3(t.x, GROUND + 1.1 + stack * 0.5, t.z), t: -stack * 0.35 });
+}
+const _fv = new THREE.Vector3();
+function updateFloaters(dt) {
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i]; f.t += dt;
+    _fv.copy(f.p); _fv.y += Math.max(0, f.t) * 0.45; _fv.project(camera);
+    f.el.style.transform = `translate(${(_fv.x + 1) / 2 * innerWidth}px, ${(1 - _fv.y) / 2 * innerHeight}px) translate(-50%, -100%)`;
+    f.el.style.opacity = String(f.t < 0 ? 0 : f.t < 0.2 ? f.t / 0.2 : f.t > 2.4 ? Math.max(0, 1 - (f.t - 2.4) / 0.6) : 1);
+    if (f.t > 3) { f.el.remove(); floaters.splice(i, 1); }
+  }
+}
 
 /* ================= markers / overlays ================= */
 const markerGeo = new THREE.OctahedronGeometry(0.12, 0);
@@ -718,14 +927,15 @@ function makeThumbs() {
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xd4ecff, 0x6b5640, 1.2)); const dl = new THREE.DirectionalLight(0xfff3df, 2.4); dl.position.set(3, 5, 4); sc.add(dl);
     const cam = new THREE.OrthographicCamera(-0.95, 0.95, 0.95, -0.95, 0.1, 50); cam.position.set(5, 5, 5); cam.lookAt(0, 0.45, 0);
     const tile = new THREE.Mesh(Bx(1, 0.22, 1).translate(0, -0.11, 0), new THREE.MeshStandardMaterial({ color: '#7cc15a', flatShading: true })); sc.add(tile);
-    for (const type of ORDER) {
-      const m = new THREE.Mesh(TYPES[type][type === 'cottage' ? 0 : 0], MATS); sc.add(m);
+    for (const type of Object.keys(DEFS)) {
+      const m = new THREE.Mesh(TYPES[type][0], MATS); sc.add(m);
       let ex = null;
       if (type === 'windmill') { ex = new THREE.Mesh(bladesGeo, vcMat); ex.position.set(0, 0.85, 0.27); m.add(ex); }
       if (type === 'mine') { ex = new THREE.Mesh(mineCrystalGeo, crystalMat); m.add(ex); tile.material.color.set('#8fb873'); }
       if (type === 'dock') { ex = new THREE.Mesh(shipGeo, vcMat); ex.position.set(0, 0.95, 1.05); m.add(ex); m.position.z = -0.3; }
+      if (type === 'clocktower' || type === 'lighthouse') m.scale.setScalar(0.8);
       r.render(sc, cam); thumbs[type] = r.domElement.toDataURL();
-      sc.remove(m); m.position.z = 0; tile.material.color.set('#7cc15a');
+      sc.remove(m); m.position.z = 0; m.scale.setScalar(1); tile.material.color.set('#7cc15a');
     }
     r.dispose(); r.forceContextLoss();
   } catch (e) { /* thumbnails optional */ }
@@ -739,7 +949,8 @@ const ICONS = {
 let tool = 'inspect';
 function buildToolbar() {
   const tools = ['inspect', 'road', 'bulldoze', 'expand'].map(t => `<button class="tool" type="button" data-tool="${t}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg><span>${{ inspect: 'Inspect', road: 'Road', bulldoze: 'Clear', expand: 'Expand' }[t]}</span></button>`).join('');
-  const cards = ORDER.map((t, i) => `<button class="card" type="button" data-tool="${t}" aria-pressed="false"><img alt="" src="${thumbs[t] || ''}"><span class="nm">${DEFS[t].name}</span><span class="cost">${DEFS[t].cost}</span><span class="lock"></span></button>`).join('');
+  const list = [...ORDER, ...((S && S.specials) || [])];
+  const cards = list.map(t => `<button class="card${DEFS[t].special ? ' special' : ''}" type="button" data-tool="${t}" aria-pressed="${tool === t}"><img alt="" src="${thumbs[t] || ''}"><span class="nm">${DEFS[t].name}</span><span class="cost">${DEFS[t].cost}</span><span class="lock"></span></button>`).join('');
   $('#tools').innerHTML = tools; $('#cards').innerHTML = cards;
   for (const b of document.querySelectorAll('[data-tool]')) {
     b.addEventListener('click', () => setTool(tool === b.dataset.tool && b.dataset.tool !== 'inspect' ? 'inspect' : b.dataset.tool));
@@ -747,13 +958,14 @@ function buildToolbar() {
     b.addEventListener('mouseleave', () => setStatus(helpFor(tool)));
   }
 }
-function cardHelp(t) { const d = DEFS[t]; const lock = d.rank > ST.rank ? ` Unlocks at ${RANKS[d.rank].name}.` : ''; return `${d.name}, ${d.cost} coins. ${d.desc}${lock}`; }
+function cardHelp(t) { const d = DEFS[t]; const lock = d.rank > ST.rank ? ` Unlocks at ${RANKS[d.rank].name}.` : ''; return `${d.name}, ${costOf(t)} coins. ${d.desc}${lock}`; }
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 function helpFor(t) { const h = DEFS[t] ? cardHelp(t) : TOOL_HELP[t]; return TOUCH && t !== 'inspect' ? `${h} Use two fingers to move the camera.` : h; }
 function refreshCards() {
   for (const b of document.querySelectorAll('.card')) {
     const d = DEFS[b.dataset.tool], locked = d.rank > ST.rank;
-    b.classList.toggle('locked', locked); b.classList.toggle('poor', !locked && S.coins < d.cost);
+    b.classList.toggle('locked', locked); b.classList.toggle('poor', !locked && S.coins < costOf(b.dataset.tool));
+    b.querySelector('.cost').textContent = costOf(b.dataset.tool);
     b.querySelector('.lock').textContent = locked ? RANKS[d.rank].name : '';
   }
 }
@@ -774,15 +986,24 @@ function setTool(t) {
 
 // quests
 const qList = $('#quest-list');
+const rewardOf = Q => Math.round(Q.reward * (ST.library ? 1.25 : 1));
+$('#effects').addEventListener('click', e => { const b = e.target.closest('[data-unpolicy]'); if (b) { S.policies = S.policies.filter(p => p !== b.dataset.unpolicy); toast(`${POLICIES[b.dataset.unpolicy].name} repealed`); afterChange(false); } });
 function renderQuests() {
   let html = '';
   if (S.pet) {
     const t = tiles[S.pet.k], left = S.pet.due - S.day;
     html += `<li class="q pet"><div class="qt">${S.pet.family} family petition</div><div class="qd">${S.pet.kind === 'garden' ? 'Wants a garden or well within 2 tiles of their home' : 'Wants a market within 3 tiles of their home'}</div><div class="qrow"><span class="due">${left > 0 ? `${left} day${left > 1 ? 's' : ''} left` : 'Last day'}</span><span class="rw">+${S.pet.reward}</span><button type="button" class="mini" data-show="${t.k}">Show</button></div></li>`;
   }
+  const fx = [
+    ...S.policies.map(p => `<span class="chip">${POLICIES[p].name}<button type="button" data-unpolicy="${p}" aria-label="Repeal ${POLICIES[p].name}">×</button></span>`),
+    ...S.mods.map(m => `<span class="chip mod${m.appeal < 0 ? ' bad' : ''}">${m.label} ${m.appeal > 0 ? '+' : '−'}${Math.abs(m.appeal)}</span>`),
+    ...(S.freeExpand ? [`<span class="chip">${S.freeExpand} land deed${S.freeExpand > 1 ? 's' : ''}</span>`] : [])
+  ];
+  $('#effects').innerHTML = fx.length ? fx.join('') : '';
+  $('#effects').hidden = !fx.length;
   for (const q of S.active) {
     const Q = quest(q), v = Q.val(), done = v >= Q.goal, p = clamp(v / Q.goal, 0, 1);
-    html += `<li class="q${done ? ' done' : ''}"><div class="qt">${Q.t}</div><div class="qd">${Q.d}</div><div class="bar"><i style="width:${p * 100}%"></i></div><div class="qrow"><span class="prog">${fmtN(Math.min(v, Q.goal))}${Q.pct ? '%' : ''} of ${fmtN(Q.goal)}${Q.pct ? '%' : ''}</span><span class="rw">+${Q.reward}</span>${done ? `<button type="button" class="mini claim" data-claim="${q}">Claim</button>` : Q.wait ? '<button type="button" class="mini" data-skip="12">Skip 12h</button>' : ''}</div></li>`;
+    html += `<li class="q${done ? ' done' : ''}"><div class="qt">${Q.t}</div><div class="qd">${Q.d}</div><div class="bar"><i style="width:${p * 100}%"></i></div><div class="qrow"><span class="prog">${fmtN(Math.min(v, Q.goal))}${Q.pct ? '%' : ''} of ${fmtN(Q.goal)}${Q.pct ? '%' : ''}</span><span class="rw">+${rewardOf(Q)}</span>${done ? `<button type="button" class="mini claim" data-claim="${q}">Claim</button>` : Q.wait ? '<button type="button" class="mini" data-skip="12">Skip 12h</button>' : ''}</div></li>`;
   }
   qList.innerHTML = html;
   const n = S.active.filter(qDone).length;
@@ -790,7 +1011,7 @@ function renderQuests() {
 }
 qList.addEventListener('click', e => {
   const c = e.target.closest('[data-claim]');
-  if (c) { const q = +c.dataset.claim, Q = quest(q); if (!qDone(q)) return; S.coins += Q.reward; bump('coins'); S.active = S.active.filter(x => x !== q); S.active.push(S.nextQ++); toast(`${Q.t} complete: +${Q.reward} coins`, 'good'); afterChange(); return; }
+  if (c) { const q = +c.dataset.claim, Q = quest(q); if (!qDone(q)) return; const rw = rewardOf(Q); S.coins += rw; bump('coins'); S.active = S.active.filter(x => x !== q); S.active.push(S.nextQ++); toast(`${Q.t} complete: +${rw} coins`, 'good'); afterChange(); return; }
   const s = e.target.closest('[data-show]');
   if (s) { const t = tiles[+s.dataset.show]; const d = new THREE.Vector3(t.x, 0, t.z).sub(controls.target); controls.target.add(d); camera.position.add(d); }
 });
@@ -829,7 +1050,7 @@ addEventListener('resize', layout);
 
 /* ================= input ================= */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -GROUND), hitP = new THREE.Vector3();
-let ptr = null, hoverDirty = false, hoverT = null, painting = false, downAt = null, lastPaintK = -1;
+let ptr = null, hoverDirty = false, hoverT = null, painting = false, downAt = null, lastPaintK = -1, dragMoved = false, startT = null;
 const pointers = new Set();
 function pickTile(x, y) {
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
@@ -843,7 +1064,7 @@ function apply(t, isDrag) {
   if (tool === 'road') { if (canRoad(t) === '') doRoad(t); else if (!isDrag) toast(canRoad(t), 'warn'); }
   else if (tool === 'bulldoze') doBulldoze(t);
   else if (tool === 'expand') { if (!isDrag) doExpand(t); }
-  else if (DEFS[tool] && !isDrag) doBuild(tool, t);
+  else if (DEFS[tool]) doBuild(tool, t, isDrag);
   hoverDirty = true;
 }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -851,18 +1072,18 @@ canvas.addEventListener('pointerdown', e => {
   pointers.add(e.pointerId);
   if (pointers.size > 1) { painting = false; return; }
   downAt = { x: e.clientX, y: e.clientY };
-  if (tool !== 'inspect' && e.button === 0) {
-    painting = true; lastPaintK = -1;
-    if (tool === 'road' || tool === 'bulldoze') { const t = pickTile(e.clientX, e.clientY); if (t) { lastPaintK = t.k; apply(t, false); } }
-  }
+  if (tool !== 'inspect' && e.button === 0) { painting = true; lastPaintK = -1; dragMoved = false; startT = pickTile(e.clientX, e.clientY); }
 });
 canvas.addEventListener('pointermove', e => {
   ptr = { x: e.clientX, y: e.clientY }; hoverDirty = true;
-  if (painting && (tool === 'road' || tool === 'bulldoze')) { const t = pickTile(e.clientX, e.clientY); if (t && t.k !== lastPaintK) { lastPaintK = t.k; apply(t, true); } }
+  if (painting && downAt && tool !== 'expand') {
+    if (!dragMoved && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= 8) { dragMoved = true; if (startT) { lastPaintK = startT.k; apply(startT, true); } }
+    if (dragMoved) { const t = pickTile(e.clientX, e.clientY); if (t && t.k !== lastPaintK) { lastPaintK = t.k; apply(t, true); } }
+  }
 });
 const endPtr = e => {
   pointers.delete(e.pointerId);
-  if (painting && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 8 && tool !== 'road' && tool !== 'bulldoze') apply(pickTile(e.clientX, e.clientY), false);
+  if (painting && downAt && !dragMoved) apply(pickTile(e.clientX, e.clientY), false);
   if (e.pointerType !== 'mouse' && tool === 'inspect' && downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 8) { ptr = { x: e.clientX, y: e.clientY }; hoverDirty = true; }
   painting = false; downAt = null;
 };
@@ -879,13 +1100,28 @@ function tileInfo(t) {
     const lines = [];
     if (!b.ok && !d.free) lines.push('Closed: needs a road connected to the town hall.');
     if (HOUSES.has(b.type) && b.ok) lines.push(`${b.res || 0} of ${b.cap} settlers. Appeal ${b.appeal}.`);
+    if (b.type === 'cottage') { const lv = b.level || 1; if (lv === 1) lines.push('Grows into a House when the town is nearly full and its appeal is 60+.'); else if (lv === 2) lines.push('Grows into a Townhouse when the town is nearly full, its appeal is 75+ and a market is within 4 tiles.'); }
+    if (b.combos && b.combos.length) lines.push(`Combos: ${b.combos.join(', ')}.`);
     if (d.jobs && b.ok) lines.push(`${d.jobs} jobs, ${Math.round(ST.jobs ? ST.employed / ST.jobs * 100 : 0)}% staffed.${b.earn ? ` Earns ${b.earn} a day.` : ''}`);
     if (d.appeal) lines.push(`+${d.appeal} appeal within ${d.radius} tiles.`);
     if (S.pet && S.pet.k === t.k) lines.push(`The ${S.pet.family} family has a petition.`);
-    return [d.name, lines.join(' ') || d.desc];
+    return [b.type === 'cottage' ? LEVELS[(b.level || 1) - 1] : d.name, lines.join(' ') || d.desc];
   }
   if (t.road) return ['Road', t.conn ? 'Connected to the town hall.' : 'Not connected to the town hall yet.'];
   return ({ grass: ['Meadow', 'Open ground, ready to build on.'], forest: ['Forest', 'Clearing it costs 10 coins. Lumber mills earn from forest beside them.'], rock: ['Boulder', 'Clear for 40 coins.'], water: ['Pond', 'Nothing can be built on water.'], crystal: ['Crystal vein', 'Only a crystal mine can be built here.'] })[t.terr];
+}
+let predKey = '', predOut = [];
+function predictCombos(type, t) {
+  const key = `${type}|${t.k}|${ST.roads}|${tiles.length}|${comboKeys.size}`;
+  if (key === predKey) return predOut;
+  const before = new Set(); for (const x of tiles) if (x.b && x.b.combos) for (const c of x.b.combos) before.add(`${x.k}|${c}`);
+  const pop = S.pop;
+  t.b = { type, variant: 0, level: 1, mesh: null };
+  recomputeSim();
+  const out = new Set();
+  for (const x of tiles) if (x.b && x.b.combos && x.b.type !== 'cottage') for (const c of x.b.combos) if (!before.has(`${x.k}|${c}`)) out.add(c);
+  t.b = null; S.pop = pop; recomputeSim();
+  predKey = key; predOut = [...out]; return predOut;
 }
 function updateHover() {
   hoverT = ptr ? pickTile(ptr.x, ptr.y) : null;
@@ -896,10 +1132,11 @@ function updateHover() {
   if (tool === 'inspect') { [name, desc] = tileInfo(t); if (t.b && DEFS[t.b.type]?.radius) showRadius(t, DEFS[t.b.type].radius); }
   else if (tool === 'road') { const e = canRoad(t); ok = !e; name = 'Road'; desc = e || `${5 + clearCost(t)} coins`; }
   else if (tool === 'bulldoze') { const i = bulldozeInfo(t); ok = !i.err; name = 'Clear'; desc = i.err || i.label; }
-  else if (tool === 'expand') { const e = canExpand(t); ok = !e; name = 'Raise land'; desc = e || `${expandCost()} coins`; }
+  else if (tool === 'expand') { const e = canExpand(t); ok = !e; name = 'Raise land'; desc = e || (S.freeExpand ? `Free (land deed, ${S.freeExpand} left)` : `${expandCost()} coins`); }
   else {
     const e = canPlace(tool, t); ok = !e; const d = DEFS[tool];
-    name = d.name; desc = e || `${d.cost + clearCost(t)} coins${clearCost(t) ? ' (includes clearing)' : ''}`;
+    name = d.name; desc = e || `${costOf(tool) + clearCost(t)} coins${clearCost(t) ? ' (includes clearing)' : ''}`;
+    if (!e) { const pc = predictCombos(tool, t); if (pc.length) desc += `. Combo: ${pc.join(', ')}`; }
     if (t.land && !t.b && !t.road) {
       ghost.visible = true; ghost.material = ok ? ghostOk : ghostBad;
       const [a, b] = roadDirFor(t, d.edge); ghost.position.set(t.x, GROUND + 0.01, t.z); ghost.rotation.y = Math.atan2(a, b);
@@ -944,6 +1181,7 @@ function immigrate(quiet) {
     const cap = 1 + Math.floor(S.pop * 0.05);
     arrive = ST.jobs > S.pop ? Math.min(cap, ST.jobs - S.pop + 1) : (Math.random() < 0.35 ? 1 : 0);
     if (ST.happy >= 70 && Math.random() < 0.5) arrive += 1;
+    if (arrive && hasPol('gates')) arrive += 1;
     if (ST.dock) arrive = Math.ceil(arrive * 1.5);
     arrive = Math.min(arrive, free);
   }
@@ -958,11 +1196,18 @@ function hourTick(h, quiet) {
   recomputeSim();
   S.coins += ST.net / 24;
   if (h % 3 === 0) immigrate(quiet);
+  if (h % 6 === 3) checkUpgrades(quiet);
+  if (!quiet && S.evDay === S.day && h === S.evHour) { if (modalOpen()) S.evHour = Math.min(23, h + 1); else { S.evDay = 0; fireEvent(); } }
 }
 function dayTick(quiet) {
   S.day++;
+  const expired = S.mods.filter(m => S.day > m.until);
+  if (expired.length) { S.mods = S.mods.filter(m => S.day <= m.until); if (!quiet) toast(`${expired.map(m => m.label).join(', ')} wore off`); }
+  if (S.whale && S.day > S.whale) S.whale = 0;
   recomputeSim();
   const free = ST.housing - S.pop;
+  if (!S.draft) { S.draft = rollDraft(); if (!quiet) setTimeout(openDraft, 400); }
+  scheduleEvent();
   if (!quiet) {
     if (!ST.foodOK) toast('Settlers are hungry. Build a farm.', 'warn');
     else if (S.pop > 0 && free <= 0 && ST.happy >= 45) toast('Every home is full. Build more cottages.', '');
@@ -997,7 +1242,8 @@ function skip(hours) {
   showGain(dc); bump('coins'); if (dp) bump('pop');
   toast(`${hours} hours later: ${dc >= 0 ? '+' : '\u2212'}${fmtN(Math.abs(dc))} coins, ${dp >= 0 ? '+' : '\u2212'}${Math.abs(dp)} settler${Math.abs(dp) === 1 ? '' : 's'}`, 'good');
   $('#skip-pop').hidden = true; $('#skip-btn').setAttribute('aria-expanded', 'false');
-  afterChange();
+  afterChange(false);
+  if (S.draft && !modalOpen()) setTimeout(openDraft, 500);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-skip]'); if (b) skip(+b.dataset.skip); });
 $('#skip-btn').addEventListener('click', () => { const p = $('#skip-pop'); p.hidden = !p.hidden; $('#skip-btn').setAttribute('aria-expanded', String(!p.hidden)); });
@@ -1024,6 +1270,199 @@ function showGain(n) { const el = $('#gain'); el.textContent = `${n >= 0 ? '+' :
 let readySeen = new Set(), lastClock = '';
 function checkQuests() {
   for (const q of S.active) if (qDone(q) && !readySeen.has(q)) { readySeen.add(q); toast(`Quest ready to claim: ${quest(q).t}`, 'good'); renderQuests(); }
+}
+
+/* ================= morning blueprints ================= */
+const POLICIES = {
+  bread: { name: 'Free Bread', rar: 'common', desc: '+8 appeal for every home. Costs 1 coin a day per settler.' },
+  nightmkt: { name: 'Night Market', rar: 'common', desc: 'Markets earn 50% more.' },
+  gates: { name: 'Open Gates', rar: 'common', desc: 'One extra settler arrives whenever people move in. −5 appeal.' },
+  holiday: { name: 'Tax Holiday', rar: 'rare', desc: 'No taxes at all, but +15 appeal for every home.' },
+  ethic: { name: 'Work Ethic', rar: 'common', desc: 'Workplaces earn 25% more. −5 appeal.' },
+  green: { name: 'Green Pledge', rar: 'common', desc: 'Homes get +3 appeal for each forest tile beside them, up to +9.' },
+  builders: { name: 'Builders’ Charter', rar: 'rare', desc: 'Every building costs 15% less.' },
+  frugal: { name: 'Frugal Council', rar: 'common', desc: 'Building upkeep is 30% lower.' },
+  harvest: { name: 'Harvest Rites', rar: 'common', desc: 'Farms grow 25% more food.' }
+};
+const windfallAmt = () => 120 + 80 * ST.rank;
+const waveAmt = () => Math.min(ST.housing - S.pop, 4 + 3 * ST.rank);
+const BOONS = {
+  windfall: { name: 'Windfall', rar: 'common', desc: () => `+${windfallAmt()} coins right now.`, can: () => true, apply() { S.coins += windfallAmt(); bump('coins'); } },
+  wave: { name: 'Wave of Settlers', rar: 'rare', desc: () => `${waveAmt()} settlers move into your empty homes right now.`, can: () => ST.housing - S.pop >= 2, apply() { S.pop += waveAmt(); bump('pop'); } },
+  deeds: { name: 'Land Deeds', rar: 'common', desc: () => 'Your next 3 expansions are free.', can: () => true, apply() { S.freeExpand += 3; } },
+  fair: { name: 'Fair Weather', rar: 'common', desc: () => '+10 appeal for every home for 2 days.', can: () => true, apply() { addMod('Fair weather', 10, 2); } }
+};
+function addMod(label, appeal, days) { S.mods = S.mods.filter(m => m.label !== label); S.mods.push({ label, appeal, until: S.day + days }); }
+function unlockSpecial(id) {
+  if (!S.specials.includes(id)) S.specials.push(id);
+  buildToolbar(); refreshCards();
+  toast(`New blueprint: ${DEFS[id].name}. It’s in your build tray now.`, 'good');
+}
+function rollDraft() {
+  const pool = [];
+  for (const id of SPECIALS) if (id !== 'restaurant' && !S.specials.includes(id)) pool.push({ kind: 'build', id, w: 3 });
+  for (const id of Object.keys(POLICIES)) if (!S.policies.includes(id)) pool.push({ kind: 'policy', id, w: 2 });
+  for (const id of Object.keys(BOONS)) if (BOONS[id].can()) pool.push({ kind: 'boon', id, w: 2 });
+  const out = [];
+  while (out.length < 3 && pool.length) {
+    let r = Math.random() * pool.reduce((s, c) => s + c.w, 0), i = 0;
+    for (; i < pool.length - 1; i++) { r -= pool[i].w; if (r <= 0) break; }
+    const [c] = pool.splice(i, 1); out.push({ kind: c.kind, id: c.id });
+  }
+  return out;
+}
+const ICON_POLICY = '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="10" width="36" height="44" rx="4" fill="#efe3c8"/><path d="M22 22h20M22 30h20M22 38h14" stroke="#8b5e3c" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="48" r="7" fill="#d94f4f"/></svg>';
+const ICON_BOON = '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="36" r="18" fill="#ffd166"/><circle cx="30" cy="36" r="12" fill="none" stroke="#c98a1a" stroke-width="3"/><path d="M50 6l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/></svg>';
+function cardInfo(c) {
+  if (c.kind === 'build') { const d = DEFS[c.id]; return { tag: 'New building', name: d.name, rar: d.rar || 'common', desc: `${d.desc} Costs ${costOf(c.id)} to build.`, art: `<img alt="" src="${thumbs[c.id] || ''}">` }; }
+  if (c.kind === 'policy') { const p = POLICIES[c.id]; const full = S.policies.length >= 3 ? ` Replaces ${POLICIES[S.policies[0]].name}.` : ''; return { tag: 'Policy', name: p.name, rar: p.rar, desc: p.desc + full, art: ICON_POLICY }; }
+  const b = BOONS[c.id]; return { tag: 'Boon', name: b.name, rar: b.rar, desc: b.desc(), art: ICON_BOON };
+}
+const modal = $('#modal'), modalBody = $('#modal-body');
+let modalKind = '', currentEvent = null;
+const modalOpen = () => !modal.hidden;
+function showModal(kind, html) { modalKind = kind; modalBody.innerHTML = html; modal.className = kind; modal.hidden = false; pausedBy.add('modal'); $('#draft-pill').hidden = true; setTimeout(() => modalBody.querySelector('button:not([disabled])')?.focus(), 50); }
+function closeModal() { modal.hidden = true; modalKind = ''; pausedBy.delete('modal'); lastClock = ''; $('#draft-pill').hidden = !S.draft; }
+function openDraft() {
+  if (!S.draft || modalOpen()) return;
+  const cards = S.draft.map((c, i) => { const ci = cardInfo(c); return `<button class="bp r-${ci.rar}" type="button" data-pick="${i}"><span class="tag">${ci.tag}${ci.rar !== 'common' ? `, ${ci.rar}` : ''}</span>${ci.art}<b>${ci.name}</b><span class="d">${ci.desc}</span></button>`; }).join('');
+  showModal('draft', `<h2>Morning in ${S.name}</h2><p>Choose one blueprint for today. A new choice arrives every morning.</p><div class="draft">${cards}</div><div class="acts"><button class="btn" type="button" data-later>Decide later</button></div>`);
+}
+function pickDraft(i) {
+  const c = S.draft[i]; if (!c) return;
+  if (c.kind === 'build') { unlockSpecial(c.id); setTool(c.id); }
+  else if (c.kind === 'policy') { if (S.policies.length >= 3) { const old = S.policies.shift(); toast(`${POLICIES[old].name} was repealed`); } S.policies.push(c.id); toast(`Policy enacted: ${POLICIES[c.id].name}`, 'good'); }
+  else { BOONS[c.id].apply(); toast(`${BOONS[c.id].name}!`, 'good'); }
+  S.draft = null; closeModal(); afterChange(false);
+}
+$('#draft-pill').addEventListener('click', openDraft);
+modal.addEventListener('click', e => {
+  const p = e.target.closest('[data-pick]'); if (p) { pickDraft(+p.dataset.pick); return; }
+  if (e.target.closest('[data-later]')) { closeModal(); return; }
+  const ch = e.target.closest('[data-choice]');
+  if (ch && currentEvent) { const c = currentEvent.choices[+ch.dataset.choice]; if (!c || c.off) return; c.act(); currentEvent = null; closeModal(); leaveShip(); afterChange(false); bump('coins'); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && modalKind === 'draft') closeModal(); });
+
+/* ================= visitors and sky events ================= */
+function scheduleEvent() {
+  S.evDay = 0;
+  if (S.day >= 2 && Math.random() < (ST.lighthouse ? 1 : 0.7)) { S.evDay = S.day; S.evHour = 4 + Math.floor(Math.random() * 11); }
+}
+const EVENTS = [
+  { id: 'merchant', can: () => true, make() {
+    const off = ST.lighthouse ? 0.75 : 1;
+    const avail = SPECIALS.filter(x => x !== 'restaurant' && !S.specials.includes(x));
+    const bp = avail.length ? pick(avail) : null;
+    const price = Math.round((150 + 60 * ST.rank) * off), deed = Math.round((100 + 40 * ST.rank) * off);
+    const ch = [];
+    if (bp) ch.push({ label: `Buy the ${DEFS[bp].name} blueprint`, sub: `${price} coins`, off: S.coins < price, act() { S.coins -= price; unlockSpecial(bp); } });
+    ch.push({ label: 'Buy 3 land deeds', sub: `${deed} coins; your next 3 expansions are free`, off: S.coins < deed, act() { S.coins -= deed; S.freeExpand += 3; toast('3 land deeds added', 'good'); } });
+    ch.push({ label: 'Wave goodbye', act() {} });
+    return { ship: 'merchant', title: 'A traveling merchant docks', text: `A patched-up trade airship ties off at the edge of ${S.name}. Its captain unrolls blueprints and land deeds from distant isles.${off < 1 ? ' Your lighthouse earned you a discount.' : ''}`, choices: ch };
+  } },
+  { id: 'chef', can: () => !S.specials.includes('restaurant') && S.pop >= 10, make() {
+    const ok = ST.happy >= 70;
+    return { ship: 'merchant', title: 'A famous chef arrives', text: ok ? 'Chef Amara Vell has cooked in every sky city worth the name, and she likes what she sees. She would open a restaurant here.' : `Chef Amara Vell tours the island and frowns. "Find me again when your people are happier." She wants 70% happiness; you have ${ST.happy}%.`,
+      choices: ok ? [{ label: 'Welcome her', sub: 'Unlocks the Restaurant', act() { unlockSpecial('restaurant'); } }, { label: 'Not right now', act() {} }] : [{ label: 'We’ll work on it', act() {} }] };
+  } },
+  { id: 'refugees', can: () => ST.housing - S.pop >= 3, make() {
+    const n = Math.min(ST.housing - S.pop, 3 + ST.rank * 2), gift = 40 * n;
+    return { ship: 'merchant', title: 'Settlers from a broken isle', text: `Their islet cracked apart in last night’s wind. ${n} people and everything they own drift up to your edge, hoping for a home.`,
+      choices: [{ label: 'Take them in', sub: `+${n} settlers and +${gift} coins from their savings`, act() { S.pop += n; S.coins += gift; bump('pop'); } }, { label: 'Send them on', sub: '−5 appeal for a day', act() { addMod('Turned away refugees', -5, 1); } }] };
+  } },
+  { id: 'storm', can: () => S.pop >= 5, make() {
+    const cost = 40 + 30 * ST.rank;
+    return { title: 'A storm is building', text: 'Dark clouds stack up on the horizon and the wind is already tugging at the roofs.',
+      choices: [{ label: 'Batten down', sub: `${cost} coins; nothing breaks`, off: S.coins < cost, act() { S.coins -= cost; } }, { label: 'Ride it out', sub: 'Half the time it passes; otherwise repairs cost 15% of your coins', act() { if (Math.random() < 0.5) toast('The storm passed with barely a shingle lost', 'good'); else { const l = Math.floor(Math.max(0, S.coins) * 0.15); S.coins -= l; toast(`Storm repairs cost ${l} coins`, 'warn'); } } }] };
+  } },
+  { id: 'meteor', can: () => tiles.some(t => t.land && t.terr === 'grass' && !t.b && !t.road), make() {
+    return { title: 'Shooting stars', text: 'Streaks of light cross the sky, and a few of them land on the island, still glowing.', choices: [{ label: 'Go see where they landed', sub: 'Crystal veins may form', act() { meteorShower(); } }] };
+  } },
+  { id: 'whale', can: () => !S.whale, make() {
+    const oil = 200 + 100 * ST.rank;
+    S.whale = S.day + 1;
+    return { title: 'A sky whale drifts past', text: 'A sky whale longer than your main street is circling the island slowly, singing.',
+      choices: [{ label: 'Let it sing', sub: '+10 appeal for 2 days', act() { addMod('Whale song', 10, 2); } }, { label: 'Harvest its oil', sub: `+${oil} coins, −10 appeal for 2 days`, act() { S.coins += oil; addMod('Whale hunt', -10, 2); S.whale = 0; } }] };
+  } },
+  { id: 'pirates', can: () => S.pop >= 15, make() {
+    const odds = clamp(0.4 + S.pop / 250, 0.4, 0.85), loot = 200 + 120 * ST.rank, tribute = Math.floor(Math.max(0, S.coins) * 0.2);
+    return { ship: 'pirate', title: 'Sky pirates!', text: 'A black-ballooned airship drops anchor at your edge. Its captain wants tribute.',
+      choices: [{ label: 'Pay tribute', sub: `−${tribute} coins`, act() { S.coins -= tribute; } }, { label: 'Rally the town', sub: `${Math.round(odds * 100)}% chance: win +${loot} in loot, lose 30% of your coins`, act() { if (Math.random() < odds) { S.coins += loot; toast(`The pirates fled! +${loot} coins of loot`, 'good'); } else { const l = Math.floor(Math.max(0, S.coins) * 0.3); S.coins -= l; toast(`The pirates made off with ${l} coins`, 'warn'); } } }] };
+  } },
+  { id: 'festival', can: () => S.pop >= 8, make() {
+    const cost = 80 + 40 * ST.rank;
+    return { title: 'Harvest festival?', text: 'Your settlers want to celebrate the season with lanterns, music and one long table down the main road.',
+      choices: [{ label: 'Throw the festival', sub: `${cost} coins, +12 appeal for 2 days`, off: S.coins < cost, act() { S.coins -= cost; addMod('Harvest festival', 12, 2); } }, { label: 'Not this year', act() {} }] };
+  } }
+];
+function fireEvent(id) {
+  recomputeSim();
+  const options = EVENTS.filter(e => e.can() && e.id !== S.lastEv);
+  const ev = id ? EVENTS.find(e => e.id === id) : pick(options);
+  if (!ev) return;
+  S.lastEv = ev.id;
+  currentEvent = ev.make();
+  if (currentEvent.ship) arriveShip(currentEvent.ship);
+  const ch = currentEvent.choices.map((c, i) => `<button class="choice" type="button" data-choice="${i}"${c.off ? ' disabled' : ''}><b>${c.label}</b>${c.sub ? `<span>${c.sub}</span>` : ''}</button>`).join('');
+  showModal('event', `<h2>${currentEvent.title}</h2><p>${currentEvent.text}</p><div class="choices">${ch}</div>`);
+}
+// airship visitor
+const visitor = { mesh: new THREE.Mesh(shipGeo, vcMat), from: new THREE.Vector3(), to: new THREE.Vector3(), t: 1, leaving: false, active: false };
+visitor.mesh.scale.setScalar(2.2); visitor.mesh.castShadow = true; visitor.mesh.visible = false; scene.add(visitor.mesh);
+function arriveShip(kind) {
+  const edges = tiles.filter(t => t.land && isEdge(t) && t.terr !== 'water');
+  const e = edges.length ? edges.reduce((best, t) => (t.x + t.z > best.x + best.z ? t : best), edges[0]) : tiles[HALL_K];
+  const d = new THREE.Vector3(e.x, 0, e.z).normalize(); if (!d.lengthSq()) d.set(1, 0, 0);
+  visitor.mesh.geometry = kind === 'pirate' ? pirateGeo : shipGeo;
+  visitor.to.set(e.x + d.x * 1.8, GROUND + 1.3, e.z + d.z * 1.8);
+  visitor.from.copy(visitor.to).addScaledVector(d, 28).add(new THREE.Vector3(-d.z * 10, 5, d.x * 10));
+  visitor.t = 0; visitor.leaving = false; visitor.active = true; visitor.mesh.visible = true;
+}
+function leaveShip() { if (!visitor.active) return; const a = visitor.from.clone(); visitor.from.copy(visitor.to); visitor.to.copy(a); visitor.t = 0; visitor.leaving = true; }
+function updateVisitor(dt) {
+  if (!visitor.active) return;
+  visitor.t = Math.min(1, visitor.t + dt * (visitor.leaving ? 0.35 : 0.45));
+  const e = 1 - Math.pow(1 - visitor.t, 3), m = visitor.mesh;
+  m.position.lerpVectors(visitor.from, visitor.to, visitor.leaving ? visitor.t * visitor.t : e);
+  m.position.y += Math.sin(time * 1.4) * 0.12;
+  const dx = visitor.to.x - visitor.from.x, dz = visitor.to.z - visitor.from.z; m.rotation.y = Math.atan2(-dz, dx);
+  if (visitor.leaving && visitor.t >= 1) { visitor.active = false; m.visible = false; }
+}
+// sky whale
+const whale = new THREE.Mesh(whaleGeo, vcMat); whale.scale.setScalar(0.55); whale.castShadow = true; whale.visible = false; scene.add(whale);
+let whaleA = 0;
+function updateWhale(dt) {
+  whale.visible = !!S.whale;
+  if (!whale.visible) return;
+  whaleA += dt * 0.06;
+  const r = islandR + 6;
+  whale.position.set(Math.cos(whaleA) * r, 2.6 + Math.sin(time * 0.5) * 0.4, Math.sin(whaleA) * r);
+  whale.rotation.set(Math.sin(time * 0.8) * 0.05, Math.atan2(-Math.cos(whaleA), -Math.sin(whaleA)), 0);
+}
+// meteor shower
+const meteorMat = new THREE.MeshBasicMaterial({ color: '#efe3ff' });
+const meteors = [];
+function meteorShower() {
+  const spots = tiles.filter(t => t.land && t.terr === 'grass' && !t.b && !t.road && Math.hypot(t.x, t.z) > 2);
+  const n = Math.min(spots.length, 1 + (Math.random() < 0.5 ? 1 : 0));
+  for (let i = 0; i < n; i++) {
+    const t = spots.splice(Math.floor(Math.random() * spots.length), 1)[0];
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), meteorMat); scene.add(m);
+    meteors.push({ m, t: -i * 0.5, tile: t, from: new THREE.Vector3(t.x + 6, GROUND + 14, t.z - 4) });
+  }
+}
+function updateMeteors(dt) {
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const mt = meteors[i]; mt.t += dt * 0.9;
+    if (mt.t < 0) { mt.m.visible = false; continue; }
+    mt.m.visible = true;
+    mt.m.position.lerpVectors(mt.from, new THREE.Vector3(mt.tile.x, GROUND, mt.tile.z), Math.min(1, mt.t));
+    if (mt.t >= 1) {
+      scene.remove(mt.m); meteors.splice(i, 1);
+      const t = mt.tile; if (!t.b && !t.road) { t.terr = 'crystal'; setDeco(t); writeTile(t); flushTiles(); floater(t, 'A crystal vein formed!', 'grow'); afterChange(false); }
+    }
+  }
 }
 
 /* ================= loop ================= */
@@ -1053,6 +1492,7 @@ function loop() {
   for (const c of clouds) { c.a += c.sp * rdt; const r = islandR + c.off; c.g.position.set(Math.cos(c.a) * r, c.y, Math.sin(c.a) * r); c.g.rotation.y = -c.a; }
   for (const r of rocks) { r.a += rdt * 0.02; const d = islandR + r.off; r.m.position.set(Math.cos(r.a) * d, r.y + Math.sin(time * 0.6 + r.ph) * 0.3, Math.sin(r.a) * d); r.m.rotation.y += rdt * 0.2; }
   updateWalkers(gdt);
+  updateVisitor(rdt); updateWhale(rdt); updateMeteors(rdt); updateFloaters(rdt);
   questTick += rdt; if (questTick > 0.5) { questTick = 0; recomputeSim(); updateHUD(); checkQuests(); checkPetition(); refreshCards(); }
   if (hoverDirty) { hoverDirty = false; updateHover(); }
   renderer.render(scene, camera);
@@ -1062,8 +1502,10 @@ function loop() {
 function boot2() {
   readySeen = new Set();
   controls.target.set(0, 0, 0); camera.position.copy(HOME); camera.zoom = 1.3; camera.updateProjectionMatrix();
-  recomputeSim(); setSpeed(S.speed ?? 1); updateHUD(); renderQuests(); refreshCards(); setTool('inspect');
+  recomputeSim(); comboKeys = comboSet(); setSpeed(S.speed ?? 1); updateHUD(); renderQuests(); buildToolbar(); refreshCards(); setTool('inspect');
   $('#isle-name').textContent = S.name;
+  if (S.fresh) { S.fresh = false; S.draft = rollDraft(); setTimeout(openDraft, 900); }
+  $('#draft-pill').hidden = !S.draft;
 }
 function start(data) {
   makeThumbs(); buildToolbar();
